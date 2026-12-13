@@ -1,0 +1,12 @@
+# CPU 频率策略（ZX279133 双核 A53，OPP 档位 500/688.128/900/1000/1100/1200/1300/1400 MHz）
+# 性能取向：governor=performance 锁满频 1.4 GHz（OPP 最高档 1400000 kHz，881000µV），
+# 避免调频延迟与转发抖动；需要省电/降温时，在 LuCI「CPU 频率调节」里切回 schedutil。
+
+config settings 'cpufreq'
+	option governor0 'performance'
+	option minfreq0 '1400000'
+	option maxfreq0 '1400000'
+
+config settings 'global'
+	# 置 1：跳过上游 10-cpufreq uci-defaults 的默认 schedutil(500/1000) 覆盖
+	option set '1'

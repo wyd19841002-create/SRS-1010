@@ -109,60 +109,25 @@ jobs:
           CONFIG_PACKAGE_luci-app-cpufreq=y
           CONFIG_PACKAGE_luci-i18n-cpufreq-zh-cn=y
 
-          # ---- 关闭：SQM / QoS / 防火墙 LuCI / 诊断测速 / PPPoE / IPv6 客户端 ----
-          CONFIG_PACKAGE_npu-qos=n
-          CONFIG_PACKAGE_sqm-npu-policy=n
-          CONFIG_PACKAGE_luci-app-zte-sqm=n
-          CONFIG_PACKAGE_luci-i18n-zte-sqm-zh-cn=n
-          CONFIG_PACKAGE_luci-app-firewall=n
-          CONFIG_PACKAGE_iperf3=n
-          CONFIG_PACKAGE_ppp=n
-          CONFIG_PACKAGE_ppp-mod-pppoe=n
-          CONFIG_PACKAGE_odhcp6c=n
-          CONFIG_PACKAGE_odhcpd-ipv6only=n
-          CONFIG_PACKAGE_luci-proto-ppp=n
-          CONFIG_PACKAGE_luci-proto-ipv6=n
-          CONFIG_PACKAGE_automount=n
-          CONFIG_PACKAGE_e2fsprogs=n
-          CONFIG_PACKAGE_f2fsck=n
-          CONFIG_PACKAGE_mkf2fs=n
-          CONFIG_PACKAGE_losetup=n
-          CONFIG_PACKAGE_luci-theme-bootstrap=n
-
-          # ---- 关闭：ZTE IPTV / PON / 槽位管理（纯交换用不到） ----
+          # 说明：机型 DEVICE_PACKAGES（routers.mk ZTE_SR1010_COMMON_PACKAGES）与平台
+          # Config.in select 强选的包（防火墙/拨号/IPv6/NPU/隧道/IPsec/磁盘工具等）属于
+          # 机型硬依赖，在 .config 里置 n 会导致打包阶段 apk 解析缺包，故保持上游默认，不裁剪。
+          # 下面仅关闭不被机型/平台强制的独立第三方插件与界面。
+          # ---- 关闭：独立 IPTV / PON / 槽位界面插件 ----
           CONFIG_PACKAGE_luci-app-zte-iptv=n
           CONFIG_PACKAGE_zte-iptv-msd=n
           CONFIG_PACKAGE_zte-iptv-omcproxy=n
           CONFIG_PACKAGE_luci-app-zte-pon=n
           CONFIG_PACKAGE_zte-pon-tools=n
           CONFIG_PACKAGE_luci-app-zte-fwslot=n
-          CONFIG_PACKAGE_zte-fwslot=n
 
-          # ---- 关闭：VPN / 隧道 / 转发加速附加件（纯交换不需要路由通道） ----
-          CONFIG_PACKAGE_kmod-wireguard=n
-          CONFIG_PACKAGE_wireguard-tools=n
-          CONFIG_PACKAGE_kmod-vxlan=n
-          CONFIG_PACKAGE_kmod-ipip=n
-          CONFIG_PACKAGE_kmod-gre=n
-          CONFIG_PACKAGE_kmod-gre6=n
-          CONFIG_PACKAGE_kmod-sit=n
-          CONFIG_PACKAGE_kmod-ip6-tunnel=n
-          CONFIG_PACKAGE_kmod-ipsec=n
-          CONFIG_PACKAGE_kmod-ipsec4=n
-          CONFIG_PACKAGE_kmod-ipsec6=n
-          CONFIG_PACKAGE_kmod-xfrm-interface=n
-          CONFIG_PACKAGE_kmod-nft-xfrm=n
-          CONFIG_PACKAGE_xfrm=n
+          # ---- 关闭：独立隧道加密模块 / 协议界面（非平台强选） ----
           CONFIG_PACKAGE_kmod-macsec=n
-          CONFIG_PACKAGE_ds-lite=n
-          CONFIG_PACKAGE_6in4=n
-          CONFIG_PACKAGE_6rd=n
-          CONFIG_PACKAGE_gre=n
           CONFIG_PACKAGE_luci-proto-wireguard=n
           CONFIG_PACKAGE_luci-proto-gre=n
           CONFIG_PACKAGE_luci-proto-xfrm=n
 
-          # ---- 关闭：代理 / DDNS / 多拨 / 内网穿透 / 磁盘 / 终端 等插件 ----
+          # ---- 关闭：独立代理 / DDNS / 多拨 / 内网穿透 / 磁盘 / 终端 等插件 ----
           CONFIG_PACKAGE_luci-app-homeproxy=n
           CONFIG_PACKAGE_sing-box-tiny=n
           CONFIG_PACKAGE_luci-app-flowproxy=n
@@ -178,15 +143,9 @@ jobs:
 
           make defconfig
 
-          # defconfig 会把 target/device 默认包重新勾回 y，这里再强制置 n 一次
-          STRIP_PACKAGES="npu-qos sqm-npu-policy luci-app-zte-sqm luci-i18n-zte-sqm-zh-cn \
-                   luci-app-firewall iperf3 ppp ppp-mod-pppoe odhcp6c odhcpd-ipv6only \
-                   luci-proto-ppp luci-proto-ipv6 automount e2fsprogs f2fsck mkf2fs losetup \
-                   luci-theme-bootstrap luci-app-zte-iptv zte-iptv-msd zte-iptv-omcproxy \
-                   luci-app-zte-pon zte-pon-tools luci-app-zte-fwslot zte-fwslot \
-                   kmod-wireguard wireguard-tools kmod-vxlan kmod-ipip kmod-gre kmod-gre6 \
-                   kmod-sit kmod-ip6-tunnel kmod-ipsec kmod-ipsec4 kmod-ipsec6 \
-                   kmod-xfrm-interface kmod-nft-xfrm xfrm kmod-macsec ds-lite 6in4 6rd gre \
+          # defconfig 会把 target/device 默认包重新勾回 y，这里再强制置 n 一次（仅独立插件）
+          STRIP_PACKAGES="luci-app-zte-iptv zte-iptv-msd zte-iptv-omcproxy \
+                   luci-app-zte-pon zte-pon-tools luci-app-zte-fwslot kmod-macsec \
                    luci-proto-wireguard luci-proto-gre luci-proto-xfrm \
                    luci-app-homeproxy sing-box-tiny luci-app-flowproxy \
                    luci-app-zerotier luci-app-lucky luci-app-ddns luci-app-diskman \
@@ -201,15 +160,13 @@ jobs:
             echo "::error::机型未选中 ${PROFILE}，终止"; exit 1
           fi
 
-          echo "=========== 插件/隧道裁剪校验（出现 y 即失败） ==========="
-          for p in npu-qos sqm-npu-policy luci-app-zte-sqm luci-app-firewall iperf3 \
-                   ppp ppp-mod-pppoe odhcp6c odhcpd-ipv6only \
-                   luci-app-zte-iptv zte-iptv-msd zte-iptv-omcproxy luci-app-zte-pon \
-                   zte-pon-tools luci-app-zte-fwslot zte-fwslot \
-                   kmod-wireguard wireguard-tools kmod-vxlan kmod-ipip kmod-gre kmod-gre6 \
-                   kmod-sit kmod-ipsec kmod-xfrm-interface xfrm kmod-macsec \
+          echo "=========== 独立插件裁剪校验（出现 y 即失败） ==========="
+          for p in luci-app-zte-iptv zte-iptv-msd zte-iptv-omcproxy luci-app-zte-pon \
+                   zte-pon-tools luci-app-zte-fwslot kmod-macsec \
+                   luci-proto-wireguard luci-proto-gre luci-proto-xfrm \
                    luci-app-homeproxy sing-box-tiny luci-app-flowproxy luci-app-zerotier \
-                   luci-app-lucky luci-app-ddns luci-app-mwan3; do
+                   luci-app-lucky luci-app-ddns luci-app-diskman luci-app-mwan3 \
+                   luci-app-upnp luci-app-ttyd luci-app-arpbind; do
             if grep -q "^CONFIG_PACKAGE_${p}=y" .config; then
               echo "::error::${p} 仍被选中，与纯交换方案冲突"; exit 1
             fi

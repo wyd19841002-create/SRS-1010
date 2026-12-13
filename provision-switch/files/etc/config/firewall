@@ -1,0 +1,24 @@
+# 纯交换机：不做路由/NAT/防火墙转发，所有流量二层透传。
+# 保留 fw4 包仅为 LuCI/管理可达；策略全 ACCEPT，关闭硬件流表与 masquerade。
+
+config defaults
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'ACCEPT'
+	option synflood_protect '0'
+	option flow_offloading '0'
+	option flow_offloading_hw '0'
+	option fullcone '0'
+	option fullcone6 '0'
+
+config zone
+	option name 'lan'
+	list network 'lan'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'ACCEPT'
+	option masq '0'
+	option mtu_fix '0'
+
+# 注意：不写入上游 zx279133_wan_ports include（/usr/share/zx279133/fw4-wan-ports.sh），
+# 避免运行时把 eth0 重新划成 WAN 口；该服务在兜底 uci-defaults 中一并 disable。

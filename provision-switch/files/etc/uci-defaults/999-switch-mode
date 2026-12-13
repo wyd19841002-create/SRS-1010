@@ -1,0 +1,81 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# 纯交换兜底脚本（首次开机执行一次）。
+# 纠正点（对照上次“网口全 DOWN”的根因）：
+#  - bridge 端口用 add_list 写为 list，不再用空格串单字符串；
+#  - 端口白名单固定为 eth0 lan1 lan2 lan3 lan4，DSA CPU 口 lan-cpu0 不进桥；
+#  - 删除 WAN / IPTV 额外接口与桥，静态管理地址兜底；
+#  - 停用上游 WAN 端口角色服务与 odhcpd/mwan3。
+
+SWITCH_PORTS="eth0 lan1 lan2 lan3 lan4"
+
+# 1) 清理 WAN / IPTV / 额外桥设备与接口
+for i in wan wan6 wan_6 zte_iptv_wan zte_iptv_lan br-iptv; do
+	uci -q delete network.$i
+done
+
+# 2) lan 接口挂 br-lan，静态管理地址
+uci -q delete network.lan
+uci set network.lan=interface
+uci set network.lan.device='br-lan'
+uci set network.lan.proto='static'
+uci set network.lan.ipaddr='192.168.5.2'
+uci set network.lan.netmask='255.255.255.0'
+uci set network.lan.gateway='192.168.5.1'
+uci set network.lan.peerdns='0'
+uci set network.lan.ipv6='0'
+uci -q delete network.lan.dns
+uci -q add_list network.lan.dns='223.5.5.5'
+uci -q delete network.lan.ip6assign
+
+# 3) 取/建 br-lan 桥设备，端口按白名单以 list 写入
+idx=""
+i=0
+while uci -q get network.@device[$i] >/dev/null 2>&1; do
+	if [ "$(uci -q get network.@device[$i].name)" = "br-lan" ]; then
+		idx=$i
+		break
+	fi
+	i=$((i+1))
+done
+if [ -z "$idx" ]; then
+	uci add network device >/dev/null
+	idx=$i
+fi
+uci set network.@device[$idx].name='br-lan'
+uci set network.@device[$idx].type='bridge'
+uci set network.@device[$idx].stp='0'
+uci set network.@device[$idx].promisc='0'
+uci -q delete network.@device[$idx].ports
+for p in $SWITCH_PORTS; do
+	[ -d "/sys/class/net/$p" ] && uci add_list network.@device[$idx].ports="$p"
+done
+uci -q commit network
+
+# 4) 关闭 DHCPv4 / DHCPv6 / RA
+uci -q set dhcp.lan.ignore='1'
+uci -q delete dhcp.lan.dhcpv6
+uci -q delete dhcp.lan.ra
+uci -q delete dhcp.odhcpd
+uci -q commit dhcp
+
+# 5) 移除上游 WAN 端口角色脚本的 firewall include，并停用相关服务
+uci -q delete firewall.zx279133_wan_ports
+uci -q set firewall.@defaults[0].flow_offloading='0'
+uci -q set firewall.@defaults[0].flow_offloading_hw='0'
+uci -q commit firewall
+/etc/init.d/zx279133-wan-ports disable 2>/dev/null || true
+/etc/init.d/odhcpd disable 2>/dev/null || true
+/etc/init.d/mwan3 disable 2>/dev/null || true
+
+# 6) CPU 性能策略：performance 锁满频 1.4 GHz（OPP 最高档 1400000 kHz），
+#    启用 cpufreq 服务并兜底写入；软件包 steering 保持上游关闭（NPU 双队列已绑核）。
+uci -q set cpufreq.cpufreq.governor0='performance'
+uci -q set cpufreq.cpufreq.minfreq0='1400000'
+uci -q set cpufreq.cpufreq.maxfreq0='1400000'
+uci -q set cpufreq.global.set='1'
+uci -q commit cpufreq
+/etc/init.d/cpufreq enable 2>/dev/null || true
+/etc/init.d/cpufreq restart 2>/dev/null || true
+
+exit 0

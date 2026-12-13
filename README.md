@@ -93,12 +93,15 @@ provision-switch/files/etc/uci-defaults/999-switch-mode # 开机兜底（最后�
 - **转公开前必查**：仓库内不得有明文宽带账号/密码、`gho_/ghp_` 令牌、私钥证书（`uhttpd.key` 等）、DDNS 密钥；历史提交也要一并排查（参考既往仓库体检脚本 `scan_secrets.py`）。
 - 工作流只挂 `workflow_dispatch`，提交文件本身不会触发编译。
 
-## 8. 待执行：提交并触发编译（确认后再做）
+## 8. 当前部署状态
 
-1. 把 `build-switch.yml` 放到私有仓库 `.github/workflows/`，把 `provision-switch/files/**` 放到仓库 `provision-switch/files/**`（与工作流里 `ovl/provision-switch/files` 路径对应）。
-2. 按第 7 节把仓库转为公开（如需要免费额度）。
-3. 在 Actions 页手动触发 `Build ZWRT Switch (ZTE ZXSLC SR1010 Max)`。
-4. 产物：`WYD-zte-zx279133-zte_zxslc-sr1010-max-squashfs-sysupgrade.bin` 与 `-initramfs.itb`，另附 `config-switch.txt`。
+- 独立仓库：`wyd19841002-create/SRS-1010`（公开，默认分支 `main`）。
+- 已入脱敏 overlay：`provision-switch/files/**`（network/dhcp/firewall/cpufreq/board.d/uci-defaults），已扫描无明文密钥、无私钥、无 DDNS/代理配置。
+- **待补**：工作流文件当前以副本存于 `workflow/build-switch.yml`；GitHub Actions 只识别 `.github/workflows/` 下的文件。当前所用 token 仅有 `repo` scope、缺 `workflow` scope，无法直接创建正式工作流。两种补齐方式：
+  1. 提供带 `workflow` scope 的 PAT（勾选 `repo` + `workflow`），把副本移入 `.github/workflows/build-switch.yml` 并删除副本；
+  2. 在仓库网页手动新建 `.github/workflows/build-switch.yml`，粘贴本备料包内同名文件内容。
+- **SG350H 不受影响**：其构建配置与旧 provision 仍留在原私有仓库 `ZWRT`，本次未改动。
+- 补齐后在 Actions 页手动触发 `Build ZWRT Switch (ZTE ZXSLC SR1010 Max)`；产物为 `WYD-zte-zx279133-zte_zxslc-sr1010-max-squashfs-sysupgrade.bin` 与 `-initramfs.itb`，另附 `config-switch.txt`。
 
 ## 9. 刷机后验证项
 

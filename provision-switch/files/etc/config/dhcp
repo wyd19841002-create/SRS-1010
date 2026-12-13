@@ -1,0 +1,29 @@
+# 纯交换机：不提供 DHCPv4/DHCPv6/RA，地址由上游主路由分配。
+
+config dnsmasq
+	option domainneeded '1'
+	option localise_queries '1'
+	option local '/lan/'
+	option domain 'lan'
+	option expandhosts '1'
+	option authoritative '1'
+	option leasefile '/tmp/dhcp.leases'
+	option localservice '1'
+	# 不监听、不发 DHCP 与 DNS 应答
+	option ignore '1'
+
+config dhcp 'lan'
+	option interface 'lan'
+	option ignore '1'
+	option dhcpv4 'disabled'
+	option dhcpv6 'disabled'
+	option ra 'disabled'
+
+config dhcp 'wan'
+	option interface 'wan'
+	option ignore '1'
+
+config odhcpd 'odhcpd'
+	option leasefile '/tmp/odhcpd.leases'
+	option leasetrigger '/usr/sbin/odhcpd-update'
+	option loglevel '4'

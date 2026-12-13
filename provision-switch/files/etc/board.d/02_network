@@ -1,0 +1,30 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# 纯交换版 board 网络初始化：覆盖上游 02_network。
+# 首次开机 preinit 阶段由 board.d 调用，直接生成二层桥接 + 静态管理地址，
+# 不再把 eth0 划成 WAN。DSA CPU 口 lan-cpu0 由内核自动挂桥，不列入端口。
+
+. /lib/functions/uci-defaults.sh
+. /lib/functions/system.sh
+
+board_config_update
+
+# 全部以太口并入 LAN 桥：eth0(GE) + lan1~lan4(2.5G)
+ucidef_set_interface_lan "eth0 lan1 lan2 lan3 lan4"
+
+# 静态管理地址（与 files/etc/config/network 保持一致）
+uci -q set network.lan.proto='static'
+uci -q set network.lan.ipaddr='192.168.5.2'
+uci -q set network.lan.netmask='255.255.255.0'
+uci -q set network.lan.gateway='192.168.5.1'
+uci -q set network.lan.peerdns='0'
+uci -q set network.lan.ipv6='0'
+uci -q delete network.lan.dns
+uci -q add_list network.lan.dns='223.5.5.5'
+uci -q delete network.lan.ip6assign
+uci -q delete network.wan
+uci -q delete network.wan6
+uci -q delete network.wan_6
+
+board_config_flush
+exit 0

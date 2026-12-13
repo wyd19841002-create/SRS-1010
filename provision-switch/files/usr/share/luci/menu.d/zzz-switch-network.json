@@ -1,0 +1,79 @@
+{
+	"admin/network/wireless": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/switch": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/routes": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/dhcp": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/dns": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/diagnostics": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+
+	"admin/network/firewall": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/firewall/bcp38": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/firewall/crowdsec-firewall-bouncer": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+
+	"admin/network/mwan3": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/qos": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/sqm": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/zte-sqm": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/zte-iptv": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/zte-pon": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/arpbind": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/bmx7": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/sshnpd": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/dawn": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/dcwapd": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/eoip": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/librespeed": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/lorawan-basicstation": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/ua2f": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	},
+	"admin/network/usteer": {
+		"depends": { "fs": { "/usr/libexec/switch-menu-hidden": "executable" } }
+	}
+}

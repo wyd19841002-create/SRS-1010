@@ -50,7 +50,7 @@ uci -q delete network.@device[$idx].ports
 for p in $SWITCH_PORTS; do
 	[ -d "/sys/class/net/$p" ] && uci add_list network.@device[$idx].ports="$p"
 done
-uci -q commit network
+uci -q commit network7
 
 # 4) 关闭 DHCPv4 / DHCPv6 / RA
 uci -q set dhcp.lan.ignore='1'
@@ -68,10 +68,10 @@ uci -q commit firewall
 /etc/init.d/odhcpd disable 2>/dev/null || true
 /etc/init.d/mwan3 disable 2>/dev/null || true
 
-# 6) CPU 性能策略：performance 锁满频 1.4 GHz（OPP 最高档 1400000 kHz），
+# 6) CPU 性能策略：performance 区间 1000000 ~ 1400000 kHz（OPP 1000 MHz ~ 1400 MHz），
 #    启用 cpufreq 服务并兜底写入；软件包 steering 保持上游关闭（NPU 双队列已绑核）。
 uci -q set cpufreq.cpufreq.governor0='performance'
-uci -q set cpufreq.cpufreq.minfreq0='1400000'
+uci -q set cpufreq.cpufreq.minfreq0='1000000'
 uci -q set cpufreq.cpufreq.maxfreq0='1400000'
 uci -q set cpufreq.global.set='1'
 uci -q commit cpufreq

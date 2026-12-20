@@ -2,7 +2,7 @@ name: Build ZWRT Switch (ZTE ZXSLC SR1010 Max)
 
 # 纯交换机固件（二层桥接 + 静态管理 IP，无插件 / 无路由 / 无 NAT / 无 PPPoE / 无 VPN 隧道）
 # 机型 profile: zte_zxslc-sr1010-max   SoC: ZX279133 aarch64 cortex-a53
-# 源码基线: 上游 fxfall/ZWRT 的 next 分支（内核跟随源码，当前 7.3.8）
+# 源码基线: 上游 fxfall/ZWRT next；内核由仓内 kernel-overlay 锁定 7.3.10（上游 next 现为 7.3.9）
 # 拓扑（DTS + 串口日志核实）:
 #   DSA CPU 口 lan-cpu0（switch port@8, 10G 内部，内核自动挂桥，不进用户态 ports）
 #   从口 lan1~lan4（RTL8224 2.5G，port 4~7）
@@ -182,6 +182,12 @@ jobs:
           chmod 755 ZWRT/files/etc/uci-defaults/999-switch-mode
           echo "=========== 注入清单 ==========="
           cd ZWRT/files && find . -type f | sort | while read f; do printf "%8d  %s\n" "$(wc -c < "$f")" "$f"; done
+
+      - name: Pin kernel 7.3.10 (override version/hash)
+        run: |
+          cp ovl/kernel-overlay/kernel-7.3 ZWRT/target/linux/generic/kernel-7.3
+          echo "=========== 内核版本（覆盖后） ==========="
+          cat ZWRT/target/linux/generic/kernel-7.3
 
       - name: Download package sources
         working-directory: ZWRT

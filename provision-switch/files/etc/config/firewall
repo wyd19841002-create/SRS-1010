@@ -20,5 +20,13 @@ config zone
 	option masq '0'
 	option mtu_fix '0'
 
+# 允许 LAN 内 ICMP echo-request（v4/v6），便于内网 ping 探测与排障；不改变二层透传策略。
+config rule
+	option name 'Allow-ICMP-LAN'
+	option src 'lan'
+	option proto 'icmp'
+	option icmp_type 'echo-request'
+	option target 'ACCEPT'
+
 # 注意：不写入上游 zx279133_wan_ports include（/usr/share/zx279133/fw4-wan-ports.sh），
 # 避免运行时把 eth0 重新划成 WAN 口；该服务在兜底 uci-defaults 中一并 disable。
